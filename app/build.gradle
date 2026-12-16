@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.ab0x.riyadhtale'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.ab0x.riyadhtale'
+        minSdk 26
+        targetSdk 35
+        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
+        versionName "1.0." + (System.getenv('VERSION_CODE') ?: '1')
+    }
+    signingConfigs {
+        // Fixed hobby key committed to the repo so every release installs over the last one.
+        shared {
+            storeFile rootProject.file('keystore/riyadhtale.jks')
+            storePassword 'riyadhtale'
+            keyAlias 'riyadhtale'
+            keyPassword 'riyadhtale'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.shared }
+        debug { signingConfig signingConfigs.shared }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources { noCompress 'html' }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
