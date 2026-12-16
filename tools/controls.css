@@ -1,0 +1,22 @@
+.rtCtl{display:none}
+@media(pointer:coarse){
+ .touch.left,.touch.right{display:none!important}
+ .rtCtl{display:block;position:absolute;pointer-events:auto;touch-action:none;z-index:0}
+ #rtStickZone{left:0;bottom:0;width:40vw;height:62vh}
+ #rtStick{position:absolute;left:96px;bottom:22px;top:auto;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;
+   background:radial-gradient(circle,#ffffff10 0 55%,#ffffff22 56% 100%);border:2px solid #ffffff55;opacity:.55;transition:opacity .15s;pointer-events:none}
+ #rtStick:not(.on){top:auto!important;left:96px!important;margin:0 0 0 -75px}
+ #rtStick.on{opacity:.95}
+ #rtStick>div{position:absolute;left:41px;top:41px;width:68px;height:68px;border-radius:50%;background:#d79d48e6;border:2px solid #fff8;box-shadow:0 4px 14px #0008}
+ #rtPedals{direction:ltr;right:0;bottom:0;width:250px;height:58vh;display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;padding:0 16px 14px 0}
+ #rtPedals b{display:grid;place-items:center;color:#fff;font-size:15px;font-weight:bold;border:2px solid #ffffff55;border-radius:20px;pointer-events:none;background:#101c2ed0;box-shadow:0 4px 16px #0007}
+ #rtBrake{width:92px;height:96px}
+ #rtGas{width:100px;height:150px}
+ #rtBrake.on{background:#b9473a}
+ #rtTiltBtn.on{background:#d79d48!important;color:#111}
+ #rtGas.on{background:#3d9a62}
+ #gauge{bottom:178px!important}
+ #mini{bottom:auto!important;top:92px;transform-origin:left top!important}
+ #rtBrake small{display:block;font-size:11px;font-weight:normal;opacity:.8}
+ body:has(#overlay:not([hidden])) .rtCtl,body:has(#lines:not([hidden])) .rtCtl{display:none!important}
+}

@@ -114,10 +114,35 @@ kbd{font:bold 12px/20px "Segoe UI",Arial;text-align:center;min-width:22px;height
 #lightBoard{position:relative;background:radial-gradient(ellipse at center,#18364a,#08131e);border:var(--border);height:min(50vh,330px);display:grid;place-items:center;overflow:hidden;border-radius:18px;cursor:crosshair;touch-action:none}
 #lightStart{background:var(--gold);font-weight:bold;color:#1c2934;padding:10px 22px;border-radius:12px}
 .lightOrb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:4px solid;width:38px;height:38px;background:radial-gradient(circle,currentColor 29%,transparent 35%);box-shadow:0 0 15px currentColor;cursor:crosshair}
-</style><style>@media(pointer:coarse),(max-width:560px){.touchMore{left:50%!important;bottom:64px!important;transform:translateX(-50%);gap:5px!important;opacity:.92}.touchMore b{font-size:12px!important;min-width:44px!important;height:32px!important;padding:0 6px;border-radius:9px!important}}</style></head>
+</style><style>@media(pointer:coarse),(max-width:560px){.touchMore{left:50%!important;bottom:70px!important;transform:translateX(-50%);gap:5px!important;opacity:.92;flex-wrap:wrap;justify-content:center;width:290px;direction:rtl}.touchMore b{font-size:13px!important;min-width:52px!important;height:36px!important;padding:0 7px;border-radius:10px!important}.touchTools{gap:6px!important}.touchTools b{min-width:48px!important;height:48px!important}}
+.rtCtl{display:none}
+@media(pointer:coarse){
+ .touch.left,.touch.right{display:none!important}
+ .rtCtl{display:block;position:absolute;pointer-events:auto;touch-action:none;z-index:0}
+ #rtStickZone{left:0;bottom:0;width:40vw;height:62vh}
+ #rtStick{position:absolute;left:96px;bottom:22px;top:auto;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;
+   background:radial-gradient(circle,#ffffff10 0 55%,#ffffff22 56% 100%);border:2px solid #ffffff55;opacity:.55;transition:opacity .15s;pointer-events:none}
+ #rtStick:not(.on){top:auto!important;left:96px!important;margin:0 0 0 -75px}
+ #rtStick.on{opacity:.95}
+ #rtStick>div{position:absolute;left:41px;top:41px;width:68px;height:68px;border-radius:50%;background:#d79d48e6;border:2px solid #fff8;box-shadow:0 4px 14px #0008}
+ #rtPedals{direction:ltr;right:0;bottom:0;width:250px;height:58vh;display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;padding:0 16px 14px 0}
+ #rtPedals b{display:grid;place-items:center;color:#fff;font-size:15px;font-weight:bold;border:2px solid #ffffff55;border-radius:20px;pointer-events:none;background:#101c2ed0;box-shadow:0 4px 16px #0007}
+ #rtBrake{width:92px;height:96px}
+ #rtGas{width:100px;height:150px}
+ #rtBrake.on{background:#b9473a}
+ #rtTiltBtn.on{background:#d79d48!important;color:#111}
+ #rtGas.on{background:#3d9a62}
+ #gauge{bottom:178px!important}
+ #mini{bottom:auto!important;top:92px;transform-origin:left top!important}
+ #rtBrake small{display:block;font-size:11px;font-weight:normal;opacity:.8}
+ body:has(#overlay:not([hidden])) .rtCtl,body:has(#lines:not([hidden])) .rtCtl{display:none!important}
+}
+</style></head>
 <body>
 <canvas id="world"></canvas>
 <div id="hud">
+ <div id="rtStickZone" class="rtCtl"><div id="rtStick"><div></div></div></div>
+ <div id="rtPedals" class="rtCtl"><b id="rtBrake"><span>فرامل<small>ورجوع</small></span></b><b id="rtGas">بنزين</b></div>
  <div class="shade"></div>
 <button id="outdoor"><i data-icon="tent"></i> البرّ والحراج <kbd>B</kbd></button>
 <button id="campInfo"><strong id="campTitle"></strong><span id="herdText"></span><div id="waterText"></div><div class="fill"><b id="waterBar"></b></div><div id="feedText"></div><div class="fill"><b id="feedBar"></b></div></button>
@@ -157,7 +182,7 @@ kbd{font:bold 12px/20px "Segoe UI",Arial;text-align:center;min-width:22px;height
  <div class="touch left"><b data-key="KeyA">◀</b><b data-key="KeyD">▶</b></div>
  <div class="touch right"><b data-key="KeyS">▼</b><b data-key="KeyW">▲</b></div>
  <div class="touch touchTools"><b data-key="KeyF" id="seatTouch">انزل</b><b data-key="KeyP">الجوال</b><b data-key="KeyE">تفاعل</b><b data-key="Space" id="spaceTouch">فرامل</b><b data-key="KeyN">N</b><b data-key="KeyV" data-icon="camera"></b></div>
- <div class="touch touchMore"><b data-key="ShiftLeft">جري</b><b data-key="KeyB">طلعات</b><b data-key="KeyL">أنوار</b><b data-key="KeyH">بوق</b><b data-key="KeyX">دبل</b><b data-key="KeyZ">دفلوك</b><b data-key="KeyC">خلف</b><b data-key="KeyJ">لكمة</b><b data-key="Escape">الخريطة</b></div>
+ <div class="touch touchMore"><b data-key="ShiftLeft">جري</b><b data-key="KeyB">طلعات</b><b data-key="KeyL">أنوار</b><b data-key="KeyH">بوق</b><b data-key="KeyX">دبل</b><b data-key="KeyZ">دفلوك</b><b data-key="KeyC">خلف</b><b data-key="KeyJ">لكمة</b><b data-key="Escape">الخريطة</b><b id="rtTiltBtn">ميلان</b></div>
 </div>
 <section id="lines" hidden dir="rtl"></section><div id="overlay" hidden><div id="panel"></div></div>
 <div id="toast"></div>
@@ -6354,4 +6379,98 @@ function closeMenu(){
 }
 boot();
 
-</script></body></html>
+</script><script>
+// Android touch controls: floating thumb-stick (left) + gas/brake pedals (right).
+// Feeds the game through the same keyboard events it already listens to.
+(function(){
+  if(!matchMedia('(pointer:coarse)').matches) return;
+  const held={};                       // key -> Set of sources holding it
+  function set(src,key,on){
+    const s=held[key]||(held[key]=new Set()), was=s.size>0;
+    on?s.add(src):s.delete(src);
+    const now=s.size>0;
+    if(now!==was) window.dispatchEvent(new KeyboardEvent(now?'keydown':'keyup',{code:key,key:key,bubbles:true}));
+  }
+  function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+
+  // ---- thumb-stick ----
+  const zone=document.getElementById('rtStickZone'), base=document.getElementById('rtStick'), knob=base.firstElementChild;
+  let sid=null, cx=0, cy=0, dirs={KeyW:0,KeyS:0,KeyA:0,KeyD:0};
+  const R=62, DEAD=0.28;
+  function applyStick(dx,dy){
+    const d=Math.hypot(dx,dy), k=d>R?R/d:1;
+    knob.style.transform='translate('+dx*k+'px,'+dy*k+'px)';
+    const nx=dx/R, ny=dy/R;
+    const want={KeyA:nx<-DEAD,KeyD:nx>DEAD,KeyW:ny<-0.45,KeyS:ny>0.45};
+    for(const key in want) if(want[key]!==!!dirs[key]){dirs[key]=want[key];set('stick',key,want[key])}
+  }
+  zone.addEventListener('pointerdown',e=>{
+    if(sid!==null) return; e.preventDefault(); sid=e.pointerId; zone.setPointerCapture(sid);
+    const r=zone.getBoundingClientRect(); cx=e.clientX; cy=e.clientY;
+    base.style.left=(cx-r.left)+'px'; base.style.top=(cy-r.top)+'px'; base.classList.add('on'); buzz();
+    applyStick(0,0);
+  });
+  zone.addEventListener('pointermove',e=>{ if(e.pointerId===sid){e.preventDefault();applyStick(e.clientX-cx,e.clientY-cy)} });
+  function stickUp(e){ if(e.pointerId!==sid) return; sid=null; applyStick(0,0); base.classList.remove('on'); base.style.left=''; base.style.top=''; }
+  zone.addEventListener('pointerup',stickUp); zone.addEventListener('pointercancel',stickUp); zone.addEventListener('lostpointercapture',stickUp);
+
+  // ---- pedals: one wide zone, finger can slide between brake and gas ----
+  const pz=document.getElementById('rtPedals'), gas=document.getElementById('rtGas'), brk=document.getElementById('rtBrake');
+  const fingers=new Map();             // pointerId -> 'KeyW' | 'KeyS'
+  function pick(x){ const r=pz.getBoundingClientRect(); return x>r.left+r.width*0.45?'KeyW':'KeyS'; }
+  function paint(){ const v=[...fingers.values()]; gas.classList.toggle('on',v.includes('KeyW')); brk.classList.toggle('on',v.includes('KeyS')); }
+  function press(id,key){ const old=fingers.get(id); if(old===key) return; if(old) set('pedal'+id,old,false); fingers.set(id,key); set('pedal'+id,key,true); buzz(); paint(); }
+  pz.addEventListener('pointerdown',e=>{ e.preventDefault(); pz.setPointerCapture(e.pointerId); press(e.pointerId,pick(e.clientX)); });
+  pz.addEventListener('pointermove',e=>{ if(fingers.has(e.pointerId)){ e.preventDefault(); press(e.pointerId,pick(e.clientX)); } });
+  function pedalUp(e){ const k=fingers.get(e.pointerId); if(!k) return; fingers.delete(e.pointerId); set('pedal'+e.pointerId,k,false); paint(); }
+  pz.addEventListener('pointerup',pedalUp); pz.addEventListener('pointercancel',pedalUp); pz.addEventListener('lostpointercapture',pedalUp);
+
+  // Release everything if the app loses focus or a menu opens.
+  function releaseAll(){ for(const key in held){ const s=held[key]; if(s.size){ s.clear(); window.dispatchEvent(new KeyboardEvent('keyup',{code:key,key:key})); } }
+    fingers.clear(); paint(); sid=null; dirs={KeyW:0,KeyS:0,KeyA:0,KeyD:0}; knob.style.transform=''; base.classList.remove('on'); }
+  window.addEventListener('blur',releaseAll); document.addEventListener('visibilitychange',releaseAll);
+  new MutationObserver(()=>{ if(!document.getElementById('overlay').hidden||!document.getElementById('lines').hidden) releaseAll(); })
+    .observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  ['contextmenu','touchstart'].forEach(t=>{zone.addEventListener(t,e=>e.preventDefault(),{passive:false});pz.addEventListener(t,e=>e.preventDefault(),{passive:false})});
+})();
+
+// ---- optional tilt steering (toggle button "ميلان", remembered between sessions) ----
+(function(){
+  if(!matchMedia('(pointer:coarse)').matches) return;
+  const btn=document.getElementById('rtTiltBtn'); if(!btn) return;
+  const STORE='riyadh.android.tilt';
+  let on=false, steer=0, timer=null, phase=0, cur={KeyA:false,KeyD:false};
+  const DEAD=0.10, FULL=0.45;          // ~6° dead zone, full lock at ~27°
+  function key(k,down){
+    if(cur[k]===down) return; cur[k]=down;
+    window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code:k,key:k,bubbles:true}));
+  }
+  function motion(e){
+    const g=e.accelerationIncludingGravity; if(!g||g.y==null) return;
+    const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||90;
+    let s=(ang===270||ang===-90?-g.y:g.y)/9.81;
+    steer=steer*0.6+s*0.4;              // smoothing
+  }
+  // Game steering is on/off, so partial tilt is sent as a pulse: more tilt = longer "held" time.
+  function tick(){
+    const a=Math.abs(steer), amt=a<DEAD?0:Math.min(1,(a-DEAD)/(FULL-DEAD));
+    phase=(phase+1)%10;
+    const hold=amt>=0.95||phase<Math.round(amt*10);
+    key('KeyD',hold&&steer>0); key('KeyA',hold&&steer<0);
+  }
+  function setOn(v){
+    on=v; btn.classList.toggle('on',on);
+    try{localStorage.setItem(STORE,on?'1':'0')}catch(e){}
+    if(on){ addEventListener('devicemotion',motion); timer=setInterval(tick,30); }
+    else { removeEventListener('devicemotion',motion); clearInterval(timer); timer=null; steer=0; key('KeyA',false); key('KeyD',false); }
+  }
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();setOn(!on);try{navigator.vibrate(20)}catch(_){}});
+  btn.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  // Pause tilt while a menu or dialog is open, or the app is in the background.
+  function paused(){ return document.hidden||!document.getElementById('overlay').hidden||!document.getElementById('lines').hidden; }
+  setInterval(()=>{ if(on&&paused()){ steer=0; key('KeyA',false); key('KeyD',false); } },100);
+  let saved='0'; try{saved=localStorage.getItem(STORE)||'0'}catch(e){}
+  if(saved==='1') setOn(true);
+})();
+</script>
+</body></html>
