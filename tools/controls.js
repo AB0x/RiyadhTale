@@ -90,3 +90,34 @@
   let saved='0'; try{saved=localStorage.getItem(STORE)||'0'}catch(e){}
   if(saved==='1') setOn(true);
 })();
+
+// ---- "المزيد" list, music toggle, recenter button ----
+(function(){
+  const more=document.getElementById('rtMoreBtn'), panel=document.getElementById('rtMorePanel'), music=document.getElementById('rtMusicBtn');
+  function musicLabel(){ try{ const on=data.radio; music.textContent=on?'الموسيقى: تشغيل':'الموسيقى: إيقاف'; music.classList.toggle('off',!on);}catch(e){} }
+  function open(v){ panel.hidden=!v; more.classList.toggle('on',v); if(v) musicLabel(); }
+  if(more&&panel){
+    more.addEventListener('pointerdown',e=>{e.preventDefault();open(panel.hidden)});
+    more.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+    // Close the list once a key in it is released (the game's own handlers fire first).
+    panel.addEventListener('pointerup',e=>{ if(e.target.closest('[data-key]')) setTimeout(()=>open(false),0); });
+  }
+  if(music){
+    music.addEventListener('pointerdown',e=>{e.preventDefault();try{activate();toggleRadio()}catch(_){};musicLabel()});
+    music.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  }
+  // Recenter: put the car back on the nearest road lane, upright and stopped. Keeps damage, money and mission.
+  const btn=document.getElementById('rtRecenter');
+  if(btn) btn.addEventListener('click',()=>{
+    try{
+      if(chatScene||room||flying||riding) { tell('غير متاح الآن',1400); return; }
+      let v=car; if(!v) return;
+      let a=roadSpawn(drive?v:player);
+      Object.assign(v,a,{vy:0,airborne:false,groundY:null,flip:null,tiltRisk:0,tipSign:0,ruts:null,bogged:false,paths:null,sink:0,speed:0,drift:0,steer:0,y:surface(a.x,a.z)});
+      v.roll=v.pitch=0;
+      clearHandling(v);suspension(v,1/60,0);
+      if(drive){orbit=pitchAdj=0;cameraSnap=true}
+      tell(drive?'رجعت السيارة للطريق':'سيارتك على أقرب طريق',1600);
+    }catch(e){console.warn(e)}
+  });
+})();

@@ -114,7 +114,7 @@ kbd{font:bold 12px/20px "Segoe UI",Arial;text-align:center;min-width:22px;height
 #lightBoard{position:relative;background:radial-gradient(ellipse at center,#18364a,#08131e);border:var(--border);height:min(50vh,330px);display:grid;place-items:center;overflow:hidden;border-radius:18px;cursor:crosshair;touch-action:none}
 #lightStart{background:var(--gold);font-weight:bold;color:#1c2934;padding:10px 22px;border-radius:12px}
 .lightOrb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:4px solid;width:38px;height:38px;background:radial-gradient(circle,currentColor 29%,transparent 35%);box-shadow:0 0 15px currentColor;cursor:crosshair}
-</style><style>@media(pointer:coarse),(max-width:560px){.touchMore{left:50%!important;bottom:70px!important;transform:translateX(-50%);gap:5px!important;opacity:.92;flex-wrap:wrap;justify-content:center;width:290px;direction:rtl}.touchMore b{font-size:13px!important;min-width:52px!important;height:36px!important;padding:0 7px;border-radius:10px!important}.touchTools{gap:6px!important}.touchTools b{min-width:48px!important;height:48px!important}}
+</style><style>@media(pointer:coarse),(max-width:560px){.touchMore{left:50%!important;bottom:70px!important;transform:translateX(-50%);gap:6px!important;opacity:.94;direction:rtl}.touchMore b{font-size:13px!important;min-width:54px!important;height:40px!important;padding:0 7px;border-radius:10px!important}.touchTools{gap:6px!important}.touchTools b{min-width:48px!important;height:48px!important}}
 .rtCtl{display:none}
 @media(pointer:coarse){
  .touch.left,.touch.right{display:none!important}
@@ -133,10 +133,20 @@ kbd{font:bold 12px/20px "Segoe UI",Arial;text-align:center;min-width:22px;height
  #rtTiltBtn.on{background:#d79d48!important;color:#111}
  #rtGas.on{background:#3d9a62}
  #gauge{bottom:178px!important}
- #mini{bottom:auto!important;top:92px;transform-origin:left top!important}
+ #mini{bottom:auto!important;transform-origin:left top!important}
  #rtBrake small{display:block;font-size:11px;font-weight:normal;opacity:.8}
  body:has(#overlay:not([hidden])) .rtCtl,body:has(#lines:not([hidden])) .rtCtl{display:none!important}
 }
+#rtMorePanel{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);width:min(420px,60vw);gap:7px;padding:9px;
+ background:linear-gradient(115deg,rgba(15,29,40,.95),rgba(12,19,30,.9));border:1px solid #ffffff38;border-radius:16px;pointer-events:auto;touch-action:none;z-index:6;box-shadow:0 8px 26px #0009;direction:rtl}
+#rtMorePanel b{display:grid;place-items:center;min-width:0;text-align:center;height:42px;padding:0 8px;border:1px solid #ffffff2b;border-radius:11px;background:#101c2ec7;color:#fff;font-size:13px}
+#rtMorePanel b.pressed,#rtMoreBtn.on{background:#d79d48!important;color:#111}
+#rtMusicBtn.off{color:#ff9d8e}
+#rtRecenter{position:absolute;left:var(--pad);top:calc(var(--pad) + 66px);display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;
+ background:linear-gradient(115deg,rgba(15,29,40,.92),rgba(12,19,30,.81));border:1px solid #ffffff2b;color:#fff;font-size:14px;font-weight:bold;pointer-events:auto;z-index:3}
+#rtRecenter span{font-size:20px;color:#ffcc61}
+@media(pointer:coarse){#mini{top:calc(var(--pad) + 112px)!important;--scale:.5!important}}
+body:has(#overlay:not([hidden])) :is(#rtMorePanel,#rtRecenter),body:has(#lines:not([hidden])) :is(#rtMorePanel,#rtRecenter){display:none!important}
 </style></head>
 <body>
 <canvas id="world"></canvas>
@@ -182,7 +192,9 @@ kbd{font:bold 12px/20px "Segoe UI",Arial;text-align:center;min-width:22px;height
  <div class="touch left"><b data-key="KeyA">◀</b><b data-key="KeyD">▶</b></div>
  <div class="touch right"><b data-key="KeyS">▼</b><b data-key="KeyW">▲</b></div>
  <div class="touch touchTools"><b data-key="KeyF" id="seatTouch">انزل</b><b data-key="KeyP">الجوال</b><b data-key="KeyE">تفاعل</b><b data-key="Space" id="spaceTouch">فرامل</b><b data-key="KeyN">N</b><b data-key="KeyV" data-icon="camera"></b></div>
- <div class="touch touchMore"><b data-key="ShiftLeft">جري</b><b data-key="KeyB">طلعات</b><b data-key="KeyL">أنوار</b><b data-key="KeyH">بوق</b><b data-key="KeyX">دبل</b><b data-key="KeyZ">دفلوك</b><b data-key="KeyC">خلف</b><b data-key="KeyJ">لكمة</b><b data-key="Escape">الخريطة</b><b id="rtTiltBtn">ميلان</b></div>
+ <div class="touch touchMore"><b data-key="ShiftLeft">جري</b><b data-key="KeyH">بوق</b><b data-key="KeyL">أنوار</b><b id="rtTiltBtn">ميلان</b><b id="rtMoreBtn">المزيد ⋯</b></div>
+ <div id="rtMorePanel" hidden><b data-key="KeyB">طلعات</b><b data-key="Escape">الخريطة</b><b data-key="KeyX">دبل</b><b data-key="KeyZ">دفلوك</b><b data-key="KeyC">نظرة للخلف</b><b data-key="KeyJ">لكمة</b><b id="rtMusicBtn">الموسيقى</b></div>
+ <button id="rtRecenter" aria-label="إرجاع السيارة للطريق"><span>⟲</span> للطريق</button>
 </div>
 <section id="lines" hidden dir="rtl"></section><div id="overlay" hidden><div id="panel"></div></div>
 <div id="toast"></div>
@@ -1051,7 +1063,7 @@ class Stage{
   gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);this.use(this.depth);this.mat("vp",this.lightVP);this.mat('m',identity);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.35,2);
   for(let b of Object.values(this.static))if(hypot(...sub(b.center,this.eyeShadow))<b.rad+280)this.draw(b);
-  gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+  palmShadows(this);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)
  }
  begin(camera,hour,tm,car,driving){
   let gl=this.gl,{eye,forward,fov}=camera;
@@ -1781,7 +1793,7 @@ function streets(g){
   g.quad(p(-.5,.5),p(.5,.5),p(.5,-.5),p(-.5,-.5),c,m)
  }
  for(let i=-15;i<=15;i++)for(let j=-15;j<=15;j++)flat(i*24,0,j*24,24,24,asphalt,0,-1);
- function palm(x,z,h,lush){colliders.push({x,z,w:.62,d:.62,low:true,palm:true});
+ function palm(x,z,h,lush){let col={x,z,w:.62,d:.62,low:true,palm:true};colliders.push(col);let G0=g,P={col,h,lx:x,lz:z};g=new Geometry();
   let q=h/7,ang=rand()*TAU,dx=cos(ang)*.32,dz=sin(ang)*.32;
   g.beam([x,0,z],[x+dx,h,z+dz],q*.35,q*.36,'#76523c');x+=dx;z+=dz;
   for(let i=0;i<6;i++)g.cyl(x-dx*i/24,h-i*h/24,z-dz*i/24,q*.245,q*.32,.27*q,6,i%2?'#936441':'#73543d');
@@ -1796,7 +1808,7 @@ function streets(g){
     for(let b of [-1,1])g.quad(p(v,0),p(v+.06,w*b,-w*.47),p(u+.045,w*b*.84,-w*.72),p(u,0),color);
    }
   }
- }
+ P.g=g;g=G0;treesDyn.push(P)}
  function light(x,z,a){pole(x,z,a)}
  for(let x=-300;x<=300;x+=120)for(let z=-300;z<=300;z+=120){
   g.box(x,.035,z,96,.23,96,'#d5c7b4',0,-2);
@@ -6134,12 +6146,13 @@ function freeLook(e){
 function hike(){
  travel({x:1119,z:-392,r:PI/2,name:'درب النفود'},false);changeSeat();player.x-=5.5;player.y=surface(player.x,player.z);pitchAdj=.08;tell('استكشف النفود  •  Shift للجري و F للركوب قرب السيارة')
 }
-const poles=[],streaks=[],chips=[];
+const poles=[],streaks=[],chips=[],treesDyn=[];
 function pole(x,z,r,signal=false,world=false){
  let [a,b]=world?[x,z]:town(x,z);
  poles.push({x:a,z:b,r:r-(world?0:ROT),signal,fall:0})
 }
 function initPoles(s){
+ uploadPalms(s);
  for(let type of ['lamp','signal']){
   let g=new Geometry(),sig=type==='signal',h=sig?5.97:8.34,steel='#67757d',dark='#23313b';
   g.cyl(0,.28,0,.31,.23,.56,8,'#afb1ac');g.cyl(0,h*.5,0,.147,.066,h,9,steel);
@@ -6177,6 +6190,7 @@ function initPoles(s){
  g=new Geometry();g.box(0,0,0,.15,.048,.116,'#363941');s.shard=g.upload(s.gl).body;
 }
 function renderPoles(s,t){
+ renderPalms(s,t);
  for(let p of poles){
   if(!s.inView([p.x,4,p.z],8,208))continue;
   let m=model(p.x,.08,p.z,p.r);
@@ -6190,6 +6204,7 @@ function renderPoles(s,t){
  }
 }
 function hitPost(v,x,z,dt){
+ if(hitPalm(v,x,z))return true;
  for(let p of poles){
   if(p.dead||abs(x-p.x)>3.2||abs(z-p.z)>3.2)continue;
   let dx=p.x-x,dz=p.z-z;
@@ -6201,6 +6216,42 @@ function hitPost(v,x,z,dt){
  }
  return false
 }
+// --- Android port: breakable palms + respawn for palms and lamp/signal poles ---
+const RESPAWN_AFTER=75, RESPAWN_FAR=90;
+function hitPalm(v,x,z){
+ for(let P of treesDyn){
+  if(P.dead||abs(x-P.x)>3.4||abs(z-P.z)>3.4)continue;
+  let dx=P.x-x,dz=P.z-z;
+  if(abs(dx*cos(v.r)-dz*sin(v.r))>1.25||abs(dx*sin(v.r)+dz*cos(v.r))>2.55)continue;
+  if(hypot(dx,dz)>=dist(v,P))continue;
+  if(abs(v.speed)<3.3)return true;
+  P.dead=elapsed;P.dir=v.r+(v.speed<0?PI:0);P.col.w=P.col.d=-99;
+  burst(P.x,1.1,P.z);burst(P.x,P.h*.8,P.z);
+  collision(abs(v.speed)*.25,null);v.speed*=.84
+ }
+ return false
+}
+function palmMatrix(P,t){
+ let u=clamp((t-P.dead)/.95,0,1),angle=u*u*1.47+(u>=1?0:0);
+ if(u>=1)angle=1.47+.05*Math.exp(-(t-P.dead-.95)*7)*sin((t-P.dead)*26);
+ return matmul(model(P.x,0,P.z,P.dir,-angle),matmul(model(0,0,0,-P.dir),model(-P.x,0,-P.z)))
+}
+function renderPalms(s,t){
+ let ex=s.eye[0],ez=s.eye[2];
+ for(let P of treesDyn){
+  if(P.dead&&t-P.dead>RESPAWN_AFTER&&hypot(P.x-ex,P.z-ez)>RESPAWN_FAR){P.dead=0;P.col.w=P.col.d=.62}
+  if(!s.inView([P.x,4,P.z],9,640))continue;
+  s.draw(P.mesh.body,P.dead?palmMatrix(P,t):identity)
+ }
+ for(let p of poles)if(p.dead&&t-p.dead>RESPAWN_AFTER&&hypot(p.x-ex,p.z-ez)>RESPAWN_FAR)p.dead=0;
+}
+function palmShadows(s){
+ for(let P of treesDyn)if(!P.dead&&hypot(P.x-s.eyeShadow[0],P.z-s.eyeShadow[2])<290)s.draw(P.mesh.body);
+}
+function uploadPalms(s){
+ for(let P of treesDyn){P.mesh=P.g.upload(s.gl);P.g=null;[P.x,P.z]=town(P.lx,P.lz)}
+}
+
 function burst(x,y,z){
  for(let i=0;i<13;i++)chips.push({x,y,z,vx:(rand()-.5)*11,vz:(rand()-.5)*11,vy:rand()*6,t:0,r:rand()*6})
 }
@@ -6471,6 +6522,37 @@ boot();
   setInterval(()=>{ if(on&&paused()){ steer=0; key('KeyA',false); key('KeyD',false); } },100);
   let saved='0'; try{saved=localStorage.getItem(STORE)||'0'}catch(e){}
   if(saved==='1') setOn(true);
+})();
+
+// ---- "المزيد" list, music toggle, recenter button ----
+(function(){
+  const more=document.getElementById('rtMoreBtn'), panel=document.getElementById('rtMorePanel'), music=document.getElementById('rtMusicBtn');
+  function musicLabel(){ try{ const on=data.radio; music.textContent=on?'الموسيقى: تشغيل':'الموسيقى: إيقاف'; music.classList.toggle('off',!on);}catch(e){} }
+  function open(v){ panel.hidden=!v; more.classList.toggle('on',v); if(v) musicLabel(); }
+  if(more&&panel){
+    more.addEventListener('pointerdown',e=>{e.preventDefault();open(panel.hidden)});
+    more.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+    // Close the list once a key in it is released (the game's own handlers fire first).
+    panel.addEventListener('pointerup',e=>{ if(e.target.closest('[data-key]')) setTimeout(()=>open(false),0); });
+  }
+  if(music){
+    music.addEventListener('pointerdown',e=>{e.preventDefault();try{activate();toggleRadio()}catch(_){};musicLabel()});
+    music.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  }
+  // Recenter: put the car back on the nearest road lane, upright and stopped. Keeps damage, money and mission.
+  const btn=document.getElementById('rtRecenter');
+  if(btn) btn.addEventListener('click',()=>{
+    try{
+      if(chatScene||room||flying||riding) { tell('غير متاح الآن',1400); return; }
+      let v=car; if(!v) return;
+      let a=roadSpawn(drive?v:player);
+      Object.assign(v,a,{vy:0,airborne:false,groundY:null,flip:null,tiltRisk:0,tipSign:0,ruts:null,bogged:false,paths:null,sink:0,speed:0,drift:0,steer:0,y:surface(a.x,a.z)});
+      v.roll=v.pitch=0;
+      clearHandling(v);suspension(v,1/60,0);
+      if(drive){orbit=pitchAdj=0;cameraSnap=true}
+      tell(drive?'رجعت السيارة للطريق':'سيارتك على أقرب طريق',1600);
+    }catch(e){console.warn(e)}
+  });
 })();
 </script>
 </body></html>

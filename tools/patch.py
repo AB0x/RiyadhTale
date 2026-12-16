@@ -9,12 +9,30 @@ def once(old,new):
     assert s.count(old)==1, old
     s=s.replace(old,new)
 
-# Extra key row for keys the original touch UI has no buttons for.
+# ---------- game logic patches ----------
+brk=open(os.path.join(here,'breakables.js'),encoding='utf-8').read()
+# Palms: same random sequence as before (keeps the city layout identical), but each palm
+# gets its own small mesh so it can be knocked over and respawned.
+once('function palm(x,z,h,lush){colliders.push({x,z,w:.62,d:.62,low:true,palm:true});',
+     'function palm(x,z,h,lush){let col={x,z,w:.62,d:.62,low:true,palm:true};colliders.push(col);let G0=g,P={col,h,lx:x,lz:z};g=new Geometry();')
+once('\n }\n function light(x,z,a){pole(x,z,a)}', '\n P.g=g;g=G0;treesDyn.push(P)}\n function light(x,z,a){pole(x,z,a)}')
+once('const poles=[],streaks=[],chips=[];','const poles=[],streaks=[],chips=[],treesDyn=[];')
+once('function initPoles(s){\n','function initPoles(s){\n uploadPalms(s);\n')
+once('function renderPoles(s,t){\n','function renderPoles(s,t){\n renderPalms(s,t);\n')
+once('function hitPost(v,x,z,dt){\n','function hitPost(v,x,z,dt){\n if(hitPalm(v,x,z))return true;\n')
+once('function burst(x,y,z){', brk+'\nfunction burst(x,y,z){')
+once('<b.rad+280)this.draw(b);\n  gl.disable(gl.POLYGON_OFFSET_FILL)','<b.rad+280)this.draw(b);\n  palmShadows(this);gl.disable(gl.POLYGON_OFFSET_FILL)')
+
+# ---------- touch UI ----------
+# Row 2 (always visible) + "more" list; row 1 is the game's own toolbar.
 anchor='<b data-key="KeyV" data-icon="camera"></b></div>'
 once(anchor, anchor+'\n <div class="touch touchMore">'
- '<b data-key="ShiftLeft">جري</b><b data-key="KeyB">طلعات</b><b data-key="KeyL">أنوار</b>'
- '<b data-key="KeyH">بوق</b><b data-key="KeyX">دبل</b><b data-key="KeyZ">دفلوك</b>'
- '<b data-key="KeyC">خلف</b><b data-key="KeyJ">لكمة</b><b data-key="Escape">الخريطة</b><b id="rtTiltBtn">ميلان</b></div>')
+ '<b data-key="ShiftLeft">جري</b><b data-key="KeyH">بوق</b><b data-key="KeyL">أنوار</b>'
+ '<b id="rtTiltBtn">ميلان</b><b id="rtMoreBtn">المزيد ⋯</b></div>'
+ '\n <div id="rtMorePanel" hidden>'
+ '<b data-key="KeyB">طلعات</b><b data-key="Escape">الخريطة</b><b data-key="KeyX">دبل</b><b data-key="KeyZ">دفلوك</b>'
+ '<b data-key="KeyC">نظرة للخلف</b><b data-key="KeyJ">لكمة</b><b id="rtMusicBtn">الموسيقى</b></div>'
+ '\n <button id="rtRecenter" aria-label="إرجاع السيارة للطريق"><span>⟲</span> للطريق</button>')
 
 # Thumb-stick + pedals: first children of #hud so other HUD buttons (minimap, toolbars) stay on top.
 once('<div id="hud">\n', '<div id="hud">\n'
@@ -23,8 +41,8 @@ once('<div id="hud">\n', '<div id="hud">\n'
 
 css=open(os.path.join(here,'controls.css'),encoding='utf-8').read()
 once('</head>','<style>@media(pointer:coarse),(max-width:560px){'
- '.touchMore{left:50%!important;bottom:70px!important;transform:translateX(-50%);gap:5px!important;opacity:.92;flex-wrap:wrap;justify-content:center;width:290px;direction:rtl}'
- '.touchMore b{font-size:13px!important;min-width:52px!important;height:36px!important;padding:0 7px;border-radius:10px!important}'
+ '.touchMore{left:50%!important;bottom:70px!important;transform:translateX(-50%);gap:6px!important;opacity:.94;direction:rtl}'
+ '.touchMore b{font-size:13px!important;min-width:54px!important;height:40px!important;padding:0 7px;border-radius:10px!important}'
  '.touchTools{gap:6px!important}.touchTools b{min-width:48px!important;height:48px!important}'
  '}\n'+css+'</style></head>')
 
