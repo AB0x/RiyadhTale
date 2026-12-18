@@ -21,6 +21,8 @@ once('function initPoles(s){\n','function initPoles(s){\n uploadPalms(s);\n')
 once('function renderPoles(s,t){\n','function renderPoles(s,t){\n renderPalms(s,t);\n')
 once('function hitPost(v,x,z,dt){\n','function hitPost(v,x,z,dt){\n if(hitPalm(v,x,z))return true;\n')
 once('function burst(x,y,z){', brk+'\nfunction burst(x,y,z){')
+once("let steer=(keys.has('KeyA')?1:0)-(keys.has('KeyD')?1:0),hand=keys.has('Space');",
+     "let steer=(keys.has('KeyA')?1:0)-(keys.has('KeyD')?1:0),hand=keys.has('Space');steer=clamp(steer+rtAnalog.stick+rtAnalog.tilt,-1,1);")
 once('<b.rad+280)this.draw(b);\n  gl.disable(gl.POLYGON_OFFSET_FILL)','<b.rad+280)this.draw(b);\n  palmShadows(this);gl.disable(gl.POLYGON_OFFSET_FILL)')
 
 # ---------- touch UI ----------
@@ -31,7 +33,7 @@ once(anchor, anchor+'\n <div class="touch touchMore">'
  '<b id="rtTiltBtn">ميلان</b><b id="rtMoreBtn">المزيد ⋯</b></div>'
  '\n <div id="rtMorePanel" hidden>'
  '<b data-key="KeyB">طلعات</b><b data-key="Escape">الخريطة</b><b data-key="KeyX">دبل</b><b data-key="KeyZ">دفلوك</b>'
- '<b data-key="KeyC">نظرة للخلف</b><b data-key="KeyJ">لكمة</b><b id="rtMusicBtn">الموسيقى</b></div>'
+ '<b data-key="KeyC">نظرة للخلف</b><b data-key="KeyJ">لكمة</b><b id="rtMusicBtn">الموسيقى</b><b id="rtSensBtn">المقود</b></div>'
  '\n <button id="rtRecenter" aria-label="إرجاع السيارة للطريق"><span>⟲</span> للطريق</button>')
 
 # Thumb-stick + pedals: first children of #hud so other HUD buttons (minimap, toolbars) stay on top.

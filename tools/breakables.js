@@ -1,4 +1,5 @@
 // --- Android port: breakable palms + respawn for palms and lamp/signal poles ---
+const rtAnalog={stick:0,tilt:0};
 const RESPAWN_AFTER=75, RESPAWN_FAR=90;
 function hitPalm(v,x,z){
  for(let P of treesDyn){

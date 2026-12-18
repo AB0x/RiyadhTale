@@ -1,3 +1,12 @@
+// ---- analog steering shared by stick and tilt ----
+// The game reads rtAnalog.stick + rtAnalog.tilt in driveStep (see breakables.js patch).
+const RT_SENS={low:{label:'منخفضة',exp:2.3,max:.8},mid:{label:'متوسطة',exp:1.8,max:.92},high:{label:'عالية',exp:1.3,max:1}};
+let rtSens='mid'; try{ rtSens=localStorage.getItem('riyadh.android.sens')||'mid'; if(!RT_SENS[rtSens]) rtSens='mid'; }catch(e){}
+function rtCurve(x){ // x in -1..1 -> gentle near centre, full lock only near the edge
+  const a=Math.abs(x), dz=.1; if(a<dz) return 0;
+  const S=RT_SENS[rtSens]; return Math.sign(x)*Math.pow((a-dz)/(1-dz),S.exp)*S.max;
+}
+function rtSteerMode(){ try{ return drive&&!riding&&!flying&&!room&&!seated; }catch(e){ return false; } }
 // Android touch controls: floating thumb-stick (left) + gas/brake pedals (right).
 // Feeds the game through the same keyboard events it already listens to.
 (function(){
@@ -14,12 +23,15 @@
   // ---- thumb-stick ----
   const zone=document.getElementById('rtStickZone'), base=document.getElementById('rtStick'), knob=base.firstElementChild;
   let sid=null, cx=0, cy=0, dirs={KeyW:0,KeyS:0,KeyA:0,KeyD:0};
-  const R=62, DEAD=0.28;
+  const R=72, DEAD=0.28;
   function applyStick(dx,dy){
     const d=Math.hypot(dx,dy), k=d>R?R/d:1;
     knob.style.transform='translate('+dx*k+'px,'+dy*k+'px)';
-    const nx=dx/R, ny=dy/R;
-    const want={KeyA:nx<-DEAD,KeyD:nx>DEAD,KeyW:ny<-0.45,KeyS:ny>0.45};
+    const nx=Math.max(-1,Math.min(1,dx/R)), ny=dy/R;
+    // Driving: steer is analog (small push = small turn). Walking/riding/flying: on/off keys as before.
+    const analog=rtSteerMode();
+    rtAnalog.stick=analog&&sid!==null?-rtCurve(nx):0;
+    const want={KeyA:!analog&&nx<-DEAD,KeyD:!analog&&nx>DEAD,KeyW:ny<-0.45,KeyS:ny>0.45};
     for(const key in want) if(want[key]!==!!dirs[key]){dirs[key]=want[key];set('stick',key,want[key])}
   }
   zone.addEventListener('pointerdown',e=>{
@@ -45,7 +57,7 @@
 
   // Release everything if the app loses focus or a menu opens.
   function releaseAll(){ for(const key in held){ const s=held[key]; if(s.size){ s.clear(); window.dispatchEvent(new KeyboardEvent('keyup',{code:key,key:key})); } }
-    fingers.clear(); paint(); sid=null; dirs={KeyW:0,KeyS:0,KeyA:0,KeyD:0}; knob.style.transform=''; base.classList.remove('on'); }
+    fingers.clear(); paint(); sid=null; rtAnalog.stick=0; dirs={KeyW:0,KeyS:0,KeyA:0,KeyD:0}; knob.style.transform=''; base.classList.remove('on'); }
   window.addEventListener('blur',releaseAll); document.addEventListener('visibilitychange',releaseAll);
   new MutationObserver(()=>{ if(!document.getElementById('overlay').hidden||!document.getElementById('lines').hidden) releaseAll(); })
     .observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
@@ -58,7 +70,7 @@
   const btn=document.getElementById('rtTiltBtn'); if(!btn) return;
   const STORE='riyadh.android.tilt';
   let on=false, steer=0, timer=null, phase=0, cur={KeyA:false,KeyD:false};
-  const DEAD=0.10, FULL=0.45;          // ~6° dead zone, full lock at ~27°
+  const DEAD=0.07, FULL=0.55;          // ~4° dead zone, full lock at ~33°
   function key(k,down){
     if(cur[k]===down) return; cur[k]=down;
     window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code:k,key:k,bubbles:true}));
@@ -69,9 +81,11 @@
     let s=(ang===270||ang===-90?-g.y:g.y)/9.81;
     steer=steer*0.6+s*0.4;              // smoothing
   }
-  // Game steering is on/off, so partial tilt is sent as a pulse: more tilt = longer "held" time.
+  // Driving: tilt feeds the analog steering value. Walking/riding: pulsed keys, as before.
   function tick(){
-    const a=Math.abs(steer), amt=a<DEAD?0:Math.min(1,(a-DEAD)/(FULL-DEAD));
+    const a=Math.abs(steer), amt=a<DEAD?0:Math.min(1,(a-DEAD)/(FULL-DEAD)), sgn=steer>0?1:-1;
+    if(rtSteerMode()){ rtAnalog.tilt=-sgn*rtCurve(amt); key('KeyA',false); key('KeyD',false); return; }
+    rtAnalog.tilt=0;
     phase=(phase+1)%10;
     const hold=amt>=0.95||phase<Math.round(amt*10);
     key('KeyD',hold&&steer>0); key('KeyA',hold&&steer<0);
@@ -80,13 +94,13 @@
     on=v; btn.classList.toggle('on',on);
     try{localStorage.setItem(STORE,on?'1':'0')}catch(e){}
     if(on){ addEventListener('devicemotion',motion); timer=setInterval(tick,30); }
-    else { removeEventListener('devicemotion',motion); clearInterval(timer); timer=null; steer=0; key('KeyA',false); key('KeyD',false); }
+    else { removeEventListener('devicemotion',motion); clearInterval(timer); timer=null; steer=0; rtAnalog.tilt=0; key('KeyA',false); key('KeyD',false); }
   }
   btn.addEventListener('pointerdown',e=>{e.preventDefault();setOn(!on);try{navigator.vibrate(20)}catch(_){}});
   btn.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   // Pause tilt while a menu or dialog is open, or the app is in the background.
   function paused(){ return document.hidden||!document.getElementById('overlay').hidden||!document.getElementById('lines').hidden; }
-  setInterval(()=>{ if(on&&paused()){ steer=0; key('KeyA',false); key('KeyD',false); } },100);
+  setInterval(()=>{ if(on&&paused()){ steer=0; rtAnalog.tilt=0; key('KeyA',false); key('KeyD',false); } },100);
   let saved='0'; try{saved=localStorage.getItem(STORE)||'0'}catch(e){}
   if(saved==='1') setOn(true);
 })();
@@ -101,6 +115,15 @@
     more.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
     // Close the list once a key in it is released (the game's own handlers fire first).
     panel.addEventListener('pointerup',e=>{ if(e.target.closest('[data-key]')) setTimeout(()=>open(false),0); });
+  }
+  const sens=document.getElementById('rtSensBtn');
+  function sensLabel(){ if(sens) sens.textContent='المقود: '+RT_SENS[rtSens].label; }
+  sensLabel();
+  if(sens){
+    sens.addEventListener('pointerdown',e=>{e.preventDefault();
+      rtSens={low:'mid',mid:'high',high:'low'}[rtSens]; try{localStorage.setItem('riyadh.android.sens',rtSens)}catch(_){}
+      sensLabel(); tell('حساسية المقود: '+RT_SENS[rtSens].label,1400);});
+    sens.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   }
   if(music){
     music.addEventListener('pointerdown',e=>{e.preventDefault();try{activate();toggleRadio()}catch(_){};musicLabel()});

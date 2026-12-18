@@ -8,12 +8,13 @@ Android build of the offline WebGL 2 game *Riyadh — Khalid's Tale*. The game r
 Download `RiyadhTale.apk` from the latest [Release](../../releases/latest) and open it on the phone (allow "Install unknown apps" for your browser/files app). New releases install over the old one and keep your save.
 
 ## Touch controls
-- **Left thumb-stick**: put your thumb anywhere on the lower-left and drag. Left/right steers; up/down drives or walks.
+- **Left thumb-stick**: put your thumb anywhere on the lower-left and drag. While driving, steering is proportional: a small push turns a little, a full push turns fully. Up/down drives or walks.
+- **Steering sensitivity**: المزيد ⋯ → **المقود** cycles منخفضة / متوسطة / عالية (default متوسطة, remembered). It applies to the stick and to tilt.
 - **Right pedals**: بنزين (gas) and فرامل/رجوع (brake, hold to reverse). Slide between them without lifting your finger.
 - **Tilt steering (optional)**: tap **ميلان** to turn it on or off. Off by default; remembered.
 - **للطريق ⟲** (top left): puts your car back on the nearest road lane, upright and stopped. Keeps your damage, money and mission.
 - Row 1: انزل (F), الجوال (P), تفاعل (E), فرامل handbrake (Space), N nitro, camera (V).
-- Row 2: جري (Shift), بوق (H), أنوار (L), ميلان, **المزيد ⋯** which opens: طلعات (B), الخريطة (Esc), دبل (X), دفلوك (Z), نظرة للخلف (C), لكمة (J), **الموسيقى** on/off.
+- Row 2: جري (Shift), بوق (H), أنوار (L), ميلان, **المزيد ⋯** which opens: طلعات (B), الخريطة (Esc), دبل (X), دفلوك (Z), نظرة للخلف (C), لكمة (J), **الموسيقى** on/off, **المقود** sensitivity.
 - Drag anywhere else to look around. Tap the minimap to open the map. Phone **Back** = Esc.
 
 ## Breakables
