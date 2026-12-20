@@ -3,3 +3,5 @@ build/
 local.properties
 *.iml
 .idea/
+app/src/one/assets/
+app/src/two/assets/

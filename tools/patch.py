@@ -13,14 +13,17 @@ def once(old,new):
 brk=open(os.path.join(here,'breakables.js'),encoding='utf-8').read()
 # Palms: same random sequence as before (keeps the city layout identical), but each palm
 # gets its own small mesh so it can be knocked over and respawned.
-once('function palm(x,z,h,lush){colliders.push({x,z,w:.62,d:.62,low:true,palm:true});',
-     'function palm(x,z,h,lush){let col={x,z,w:.62,d:.62,low:true,palm:true};colliders.push(col);let G0=g,P={col,h,lx:x,lz:z};g=new Geometry();')
+once('colliders.push({x,z,w:.62,d:.62,low:true,palm:true});',
+     'let col={x,z,w:.62,d:.62,low:true,palm:true};colliders.push(col);let G0=g,P={col,h,lx:x,lz:z};g=new Geometry();')
 once('\n }\n function light(x,z,a){pole(x,z,a)}', '\n P.g=g;g=G0;treesDyn.push(P)}\n function light(x,z,a){pole(x,z,a)}')
 once('const poles=[],streaks=[],chips=[];','const poles=[],streaks=[],chips=[],treesDyn=[];')
 once('function initPoles(s){\n','function initPoles(s){\n uploadPalms(s);\n')
 once('function renderPoles(s,t){\n','function renderPoles(s,t){\n renderPalms(s,t);\n')
 once('function hitPost(v,x,z,dt){\n','function hitPost(v,x,z,dt){\n if(hitPalm(v,x,z))return true;\n')
 once('function burst(x,y,z){', brk+'\nfunction burst(x,y,z){')
+# Riyadh 2 checks walls/colliders before poles, so test palms first there.
+if 'let wall=wallContact(a);' in s:
+    once('let wall=wallContact(a);','if(hitPalm(v,x,z)){v.speed=0;v.drift=0;return}\n let wall=wallContact(a);')
 once("let steer=(keys.has('KeyA')?1:0)-(keys.has('KeyD')?1:0),hand=keys.has('Space');",
      "let steer=(keys.has('KeyA')?1:0)-(keys.has('KeyD')?1:0),hand=keys.has('Space');steer=clamp(steer+rtAnalog.stick+rtAnalog.tilt,-1,1);")
 once('<b.rad+280)this.draw(b);\n  gl.disable(gl.POLYGON_OFFSET_FILL)','<b.rad+280)this.draw(b);\n  palmShadows(this);gl.disable(gl.POLYGON_OFFSET_FILL)')

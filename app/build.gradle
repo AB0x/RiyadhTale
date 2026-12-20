@@ -9,7 +9,23 @@ android {
         targetSdk 35
         def vc = System.getenv('VERSION_CODE') ?: '1'
         versionCode = vc.toInteger()
-        versionName = "1.0.${vc}"
+    }
+    flavorDimensions 'game'
+    productFlavors {
+        // Riyadh 1: original game, unchanged package so existing installs keep updating.
+        one {
+            dimension 'game'
+            applicationId 'com.ab0x.riyadhtale'
+            versionName "1.0.${System.getenv('VERSION_CODE') ?: '1'}"
+            resValue 'string', 'app_name', 'الرياض'
+        }
+        // Riyadh 2: the improved game, separate app that installs next to Riyadh 1.
+        two {
+            dimension 'game'
+            applicationId 'com.ab0x.riyadhtale2'
+            versionName "2.0.${System.getenv('VERSION_CODE') ?: '1'}"
+            resValue 'string', 'app_name', 'الرياض 2'
+        }
     }
     signingConfigs {
         // Fixed hobby key committed to the repo so every release installs over the last one.
@@ -28,7 +44,6 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    androidResources { noCompress 'html' }
 }
 
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

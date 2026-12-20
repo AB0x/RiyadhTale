@@ -13,18 +13,24 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build release APK
+      - name: Generate game pages
+        run: sh tools/build_assets.sh
+      - name: Build both APKs
         env: { VERSION_CODE: '${{ github.run_number }}' }
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
-          mv app/build/outputs/apk/release/app-release.apk RiyadhTale.apk
+          ./gradlew assembleOneRelease assembleTwoRelease --no-daemon
+          mv app/build/outputs/apk/one/release/app-one-release.apk RiyadhTale.apk
+          mv app/build/outputs/apk/two/release/app-two-release.apk Riyadh2.apk
+          ls -la *.apk
       - uses: actions/upload-artifact@v4
-        with: { name: RiyadhTale-apk, path: RiyadhTale.apk }
+        with: { name: apks, path: '*.apk' }
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: الرياض v1.0.${{ github.run_number }}
-          files: RiyadhTale.apk
+          tag_name: build-${{ github.run_number }}
+          name: الرياض 1 و 2 — build ${{ github.run_number }}
+          files: |
+            RiyadhTale.apk
+            Riyadh2.apk
           make_latest: true

@@ -1,5 +1,14 @@
 # الرياض | حكاية خالد — Android
 
+Two separate apps build from this repo. They install side by side:
+
+| App | Package | Download |
+|---|---|---|
+| **الرياض 2** (improved game) | `com.ab0x.riyadhtale2` | [Riyadh2.apk](../../releases/latest/download/Riyadh2.apk) |
+| **الرياض** (original) | `com.ab0x.riyadhtale` | [RiyadhTale.apk](../../releases/latest/download/RiyadhTale.apk) |
+
+![Riyadh 2](screenshot2.png)
+
 Android build of the offline WebGL 2 game *Riyadh — Khalid's Tale*. The game runs inside a fullscreen, landscape WebView from the APK's own assets. It needs no internet.
 
 ![screenshot](screenshot.png)
@@ -21,10 +30,11 @@ Download `RiyadhTale.apk` from the latest [Release](../../releases/latest) and o
 Street palms and lamp/traffic poles fall over when you hit them above about 12 km/h. A hit does little damage to the car. They grow back about 75 seconds later, once you're out of sight.
 
 ## How it's built
-- `app/src/main/assets/index.html` is the game. It is generated from `tools/Riyadh-original.html` by `tools/patch.py`, which adds the Android touch controls (`tools/controls.js`, `tools/controls.css`) and breakable palms (`tools/breakables.js`):
-  `python3 tools/patch.py tools/Riyadh-original.html app/src/main/assets/index.html`
-- Every push to `main` builds a signed APK with GitHub Actions and publishes it as a release.
-- `keystore/riyadhtale.jks` is a hobby signing key committed on purpose so every build can update the installed app. Don't reuse it for anything published to a store.
+- Game sources: `tools/Riyadh-original.html` (app 1) and `tools/Riyadh2-original.html` (app 2).
+- `tools/build_assets.sh` runs `tools/patch.py` on each one. It adds the Android touch controls (`tools/controls.js`, `tools/controls.css`), the breakable palms (`tools/breakables.js`) and analog steering, and writes `app/src/one/assets` and `app/src/two/assets`. These are generated and not committed.
+- Build locally: `sh tools/build_assets.sh && ./gradlew assembleOneRelease assembleTwoRelease`.
+- Every push to `main` builds both signed APKs with GitHub Actions and publishes them in one release.
+- `keystore/riyadhtale.jks` is a hobby signing key committed on purpose so every build can update the installed apps. Don't reuse it for anything published to a store.
 
 ## Requirements
 Android 8.0+ with an up-to-date Android System WebView / Chrome (WebGL 2). Lower graphics quality from the in-game settings on weaker phones.
